@@ -202,14 +202,14 @@ const KEY='zhivaya-eda-app-v1';
 function setBadge(id,n){const e=document.getElementById(id);if(e){e.textContent=n;e.toggleAttribute('data-zero',!n)}}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let st={sel:[],time:0,meal:'',almost:true,custom:[],tab:'pick',wmode:1,photo:false};
+let st={sel:[],time:0,meal:'',almost:true,custom:[],tab:'pick',wmode:1,photo:false,psec:0};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(!s||!Array.isArray(s.sel))return;
   const custom=Array.isArray(s.custom)?s.custom.filter(x=>typeof x==='string').slice(0,80):[];
   custom.forEach(x=>NAME['c:'+x]=x);
-  st={sel:s.sel.filter(i=>NAME[i]),time:+s.time||0,meal:s.meal||'',almost:s.almost!==false,custom,tab:['pick','mine','list','web','fav'].includes(s.tab)?s.tab:'pick',wmode:[0,1,2].includes(s.wmode)?s.wmode:1,photo:!!s.photo};
+  st={sel:s.sel.filter(i=>NAME[i]),time:+s.time||0,meal:s.meal||'',almost:s.almost!==false,custom,tab:['pick','mine','list','web','fav'].includes(s.tab)?s.tab:'pick',wmode:[0,1,2].includes(s.wmode)?s.wmode:1,photo:!!s.photo,psec:s.psec===1?1:0};
 }
 /* ---------- вкладки ---------- */
 function showTab(t){
@@ -227,13 +227,17 @@ $('toWeb').addEventListener('click',()=>showTab('web'));
 /* ---------- продукты ---------- */
 function drawPick(){
   const on=new Set(st.sel);
-  $('groups').innerHTML=SECS.map(([t,gs],si)=>{const ids=gs.flatMap(g=>g[1].map(x=>x[0]));const all=ids.every(i=>on.has(i));
-    return '<div class="sec"><div class="sechead"><h2>'+t+' <span class="cnt">'+ids.filter(i=>on.has(i)).length+' из '+ids.length+'</span></h2><button type="button" class="ghost" data-sec="'+si+'">'+(all?'Снять все':'Отметить все')+'</button></div>'
-    +gs.map(([g,items])=>'<div class="grp"><h3>'+g+'</h3><div class="chips">'+items.map(([id,n])=>'<button type="button" class="chip" data-id="'+id+'" aria-pressed="'+on.has(id)+'">'+n+'</button>').join('')+'</div></div>').join('')+'</div>'}).join('');
+  const si=st.psec||0;
+  const ids=SECS.map(x=>x[1].flatMap(g=>g[1].map(y=>y[0])));
+  const sw='<div class="secswitch" role="group" aria-label="Раздел продуктов">'+SECS.map(([t],i)=>'<button type="button" data-psec="'+i+'" aria-pressed="'+(i===si)+'"><span>'+t+'</span><small>'+ids[i].filter(x=>on.has(x)).length+' из '+ids[i].length+'</small></button>').join('')+'</div>';
+  const [t,gs]=SECS[si];const all=ids[si].every(i=>on.has(i));
+  $('groups').innerHTML=sw+'<div class="sec"><div class="sechead"><h2>'+t+'</h2><button type="button" class="ghost" data-sec="'+si+'">'+(all?'Снять все':'Отметить все')+'</button></div>'
+    +gs.map(([g,items])=>'<div class="grp"><h3>'+g+'</h3><div class="chips">'+items.map(([id,n])=>'<button type="button" class="chip" data-id="'+id+'" aria-pressed="'+on.has(id)+'">'+n+'</button>').join('')+'</div></div>').join('')+'</div>';
   $('mine').innerHTML=st.custom.length?st.custom.map(x=>{const id='c:'+x;return '<span class="mine"><button type="button" class="chip" data-id="'+esc(id)+'" aria-pressed="'+on.has(id)+'">'+esc(x)+'</button><button type="button" class="x" data-rm="'+esc(x)+'" aria-label="Удалить '+esc(x)+'">×</button></span>'}).join(''):'<p class="hint">Здесь будут продукты, которых нет в списке.</p>';
 }
 function toggle(b){const id=b.dataset.id,i=st.sel.indexOf(id);if(i<0)st.sel.push(id);else st.sel.splice(i,1);b.setAttribute('aria-pressed',i<0);changed()}
 $('groups').addEventListener('click',e=>{
+  const ps=e.target.closest('[data-psec]');if(ps){st.psec=+ps.dataset.psec;save();drawPick();$('groups').scrollIntoView({block:'start'});scrollBy(0,-10);return}
   const s2=e.target.closest('[data-sec]');
   if(s2){const ids=SECS[+s2.dataset.sec][1].flatMap(g=>g[1].map(x=>x[0]));const all=ids.every(i=>st.sel.includes(i));
     st.sel=all?st.sel.filter(i=>!ids.includes(i)):[...new Set(st.sel.concat(ids))];drawPick();changed();return}
@@ -562,7 +566,7 @@ async function trLines(arr){
   return L.length===arr.length?L:null;
 }
 /* ---------- версия и обновление ---------- */
-const APP_VERSION='7';
+const APP_VERSION='8';
 function showDbInfo(){
   if(!DB||!DB.length||!DBT){$('dbinfo').textContent='База рецептов ещё не скачана';return}
   const d=new Date(DBT),z=n=>String(n).padStart(2,'0');
