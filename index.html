@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Живая еда</title>
+<meta name="description" content="Рецепты только из живых продуктов: отметь, что есть дома, и получи быстрые блюда со способом приготовления. Новые рецепты из интернета.">
+<meta name="theme-color" content="#1f5a35">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a13);--ink:light-dark(#14211a,#e6efe8);--mut:light-dark(#566a5c,#9db1a3);--soft:light-dark(#eef5ef,#17261c);--line:light-dark(#d3e2d6,#2b3d31);--leaf:light-dark(#1f5a35,#163f26);--on:light-dark(#1f5a35,#7fcf98);--tom:#e2492f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--leaf);color:#fff;padding:22px 0 18px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(30px,6vw,46px);font-weight:700}
+header p{margin:6px 0 0;max-width:60ch;color:#d9eadf;font-size:15px}
+.count{text-align:end}.count b{display:block;font-size:clamp(36px,8vw,54px);line-height:1}.count span{color:#d9eadf;font-size:14px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1.5px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto}
+nav.tabs button{flex:none;min-height:48px;padding:10px 14px;border:0;border-bottom:3px solid transparent;background:none;font-weight:500;color:var(--mut)}
+nav.tabs button[aria-selected=true]{color:var(--on);border-bottom-color:var(--on)}
+main.wrap{padding-top:18px;padding-bottom:40px}
+section[hidden]{display:none}
+h2{font-size:22px}.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.grp{margin-top:16px}.grp h3{font-size:15px;font-weight:500;color:var(--mut);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+.chip[aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ghost{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:none;font-size:15px}
+.add{display:flex;gap:8px;margin-top:10px}
+.add input{flex:1;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.mine{display:inline-flex;align-items:center}
+.x{min-width:36px;min-height:44px;border:0;background:none;color:var(--mut);font-size:20px}
+.filters{display:grid;gap:10px;margin:12px 0 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px}
+.seg button[aria-pressed=true]{border-color:var(--on);color:var(--on);font-weight:500;background:var(--soft)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--leaf)}
+.sub{font-size:17px;font-weight:500;margin:20px 0 10px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--bg)}
+.card.ok{border-color:var(--on)}
+.top{display:flex;gap:12px;justify-content:space-between;align-items:start}
+.card h3{font-size:18px;font-weight:500}
+.time{flex:none;font-size:14px;font-weight:500;background:var(--soft);border-radius:8px;padding:3px 8px}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 10px}
+.ings{display:flex;flex-wrap:wrap;gap:6px}
+.ings span{font-size:14px;padding:3px 9px;border-radius:12px;background:var(--soft)}
+.ings .miss{background:none;border:1.5px solid var(--tom);color:var(--tom)}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--on);font-weight:500;font-size:15px}
+ol{margin:6px 0 0;padding-left:20px;font-size:15px}ol li{margin:5px 0}
+.empty{padding:20px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mut)}
+.thumb{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:10px;background:var(--soft)}
+.go{min-height:48px;padding:10px 20px;border:0;border-radius:12px;background:var(--tom);color:#fff;font-weight:500;font-size:16px}
+.go:disabled{opacity:.5}
+.small{min-height:40px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:none;font-size:14px;margin-top:8px}
+.src{display:inline-block;margin-top:8px;font-size:14px;color:var(--on);overflow-wrap:anywhere}
+.txt{white-space:pre-line;font-size:15px;margin-top:6px}
+#msg{min-height:1.5em;color:var(--mut);font-size:15px}
+footer{border-top:1.5px solid var(--line);color:var(--mut);font-size:14px;padding:18px 0 28px}
+footer a{color:var(--on)}
+.install{display:none;margin-top:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Живая еда</h1>
+      <p>Отметь, какие продукты есть дома, и сразу получишь быстрые блюда из них со способом приготовления. Только живые продукты: без муки, сахара, свинины и говядины.</p>
+      <button class="ghost install" id="install" type="button" style="color:#fff;border-color:#ffffff88">Установить как приложение</button>
+    </div>
+    <div class="count"><b id="n">—</b><span id="nlabel">отметь продукты</span></div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Разделы">
+  <div class="wrap" role="tablist">
+    <button role="tab" type="button" data-tab="pick" aria-selected="true">Продукты</button>
+    <button role="tab" type="button" data-tab="list" aria-selected="false">Рецепты</button>
+    <button role="tab" type="button" data-tab="web" aria-selected="false">Из интернета</button>
+  </div>
+</nav>
+
+<main class="wrap">
+<section id="pick" aria-label="Продукты">
+  <h2>Что есть дома</h2>
+  <p class="hint">Соль, специи, масло и воду отмечать не нужно: считаем, что они есть всегда.</p>
+  <div id="groups"></div>
+  <div class="grp">
+    <h3>Свои продукты</h3>
+    <div class="chips" id="mine"></div>
+    <form class="add" id="addf">
+      <label for="newprod" class="vh">Новый продукт</label>
+      <input id="newprod" type="text" placeholder="Например: тофу, щавель" maxlength="40" autocomplete="off">
+      <button class="ghost" type="submit">Добавить</button>
+    </form>
+  </div>
+  <div class="row">
+    <button class="ghost" id="all" type="button">Отметить всё</button>
+    <button class="ghost" id="clear" type="button">Сбросить</button>
+    <button class="go" id="toList" type="button">Показать рецепты</button>
+  </div>
+</section>
+
+<section id="list" aria-label="Рецепты" hidden>
+  <h2>Что приготовить</h2>
+  <div class="filters">
+    <div class="seg" id="time" role="group" aria-label="Время"></div>
+    <div class="seg" id="meal" role="group" aria-label="Приём пищи"></div>
+    <label class="chk"><input type="checkbox" id="almost"> Показывать, где не хватает одного продукта</label>
+  </div>
+  <div id="out"></div>
+</section>
+
+<section id="web" aria-label="Рецепты из интернета" hidden>
+  <h2>Новые рецепты из интернета</h2>
+  <p class="hint">Ищем в открытой базе рецептов TheMealDB по твоим продуктам. Блюда с мукой, сахаром, макаронами, свининой, говядиной и бараниной отбрасываются автоматически. Рецепты в базе на английском, кнопка «Перевести» переводит их на русский.</p>
+  <div class="row">
+    <button class="go" id="go" type="button">Найти рецепты</button>
+  </div>
+  <p id="msg" aria-live="polite"></p>
+  <div id="found"></div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Базовые рецепты написаны вручную, время примерное. Рецепты из интернета: <a href="https://www.themealdb.com/">TheMealDB</a>, перевод: MyMemory (есть дневной лимит). Живая еда — продукты, которые выглядят так, как росли (группа 1 по NOVA). Продукт в магазине можно проверить по штрихкоду в <a href="https://world.openfoodfacts.org/">Open Food Facts</a>.</p>
+  </div>
+</footer>
+
+<script>
+{
+const G=[
+ ['Овощи',[['kart','картофель'],['batat','батат'],['mork','морковь'],['luk','лук'],['por','лук-порей'],['chesn','чеснок'],['kap','белокочанная капуста'],['cvkap','цветная капуста'],['brok','брокколи'],['bryus','брюссельская капуста'],['kab','кабачок'],['bakl','баклажан'],['pom','помидоры'],['og','огурцы'],['perec','болгарский перец'],['svek','свёкла'],['tykva','тыква'],['shpin','шпинат'],['salat','листовой салат'],['rukk','руккола'],['seld','сельдерей'],['redis','редис'],['repa','репа'],['redka','редька'],['gorosh','зелёный горошек'],['struch','стручковая фасоль'],['kukur','кукуруза'],['grib','грибы']]],
+ ['Зелень',[['ukrop','укроп'],['petr','петрушка'],['kinza','кинза'],['bazil','базилик'],['zluk','зелёный лук'],['myata','мята'],['shchavel','щавель'],['rozm','розмарин']]],
+ ['Фрукты и ягоды',[['yabl','яблоки'],['grusha','груши'],['banan','бананы'],['apels','апельсины'],['mandar','мандарины'],['limon','лимон'],['kiwi','киви'],['vinog','виноград'],['sliva','сливы'],['avok','авокадо'],['yagody','ягоды'],['vishnya','вишня'],['chereshnya','черешня'],['abrikos','абрикосы'],['persik','персики'],['granat','гранат'],['hurma','хурма'],['ananas','ананас'],['mango','манго'],['klyukva','клюква']]],
+ ['Сухофрукты',[['finik','финики'],['izyum','изюм'],['kuraga','курага'],['chernosl','чернослив']]],
+ ['Крупы',[['grech','гречка'],['oves','овсяные хлопья'],['ris','рис'],['psheno','пшено'],['perlov','перловка'],['bulgur','булгур'],['kinoa','киноа'],['kukkr','кукурузная крупа'],['drice','бурый рис']]],
+ ['Бобовые',[['chech','чечевица'],['fasol','фасоль'],['nut','нут'],['goroh','горох'],['mash','маш']]],
+ ['Птица и яйца',[['yayca','яйца'],['kur','курица'],['indeyka','индейка'],['utka','утка'],['pechen','куриная печень']]],
+ ['Рыба',[['ryba','белая рыба'],['losos','лосось'],['skumbr','скумбрия'],['krevet','креветки'],['treska','треска'],['seledka','сельдь'],['tunec','свежий тунец'],['midii','мидии']]],
+ ['Молочное',[['moloko','молоко'],['tvorog','творог'],['kefir','кефир'],['yogurt','натуральный йогурт'],['smetana','сметана'],['ryazh','ряженка'],['prostokv','простокваша']]],
+ ['Орехи и семена',[['greck','грецкие орехи'],['mindal','миндаль'],['funduk','фундук'],['keshyu','кешью'],['semech','семечки подсолнечника'],['tykvsem','тыквенные семечки'],['kunzhut','кунжут'],['len','семена льна'],['kedr','кедровые орехи'],['fist','несолёные фисташки'],['chia','семена чиа']]]
+];
+const R=[
+['Омлет с помидорами и укропом',10,'завтрак',['yayca','pom','ukrop'],['Взбей 2–3 яйца со щепоткой соли.','Обжарь нарезанный помидор 2 минуты.','Залей яйцами, накрой крышкой на 4–5 минут, посыпь укропом.']],
+['Яичница со шпинатом',7,'завтрак',['yayca','shpin'],['Прогрей шпинат на сковороде с каплей масла 1–2 минуты.','Разбей сверху яйца, посоли, жарь под крышкой 3–4 минуты.']],
+['Овсянка с яблоком и орехами',10,'завтрак',['oves','yabl','greck'],['Залей полстакана хлопьев стаканом воды, вари 5–7 минут.','Добавь тёртое яблоко и горсть грецких орехов.']],
+['Ленивая овсянка на кефире',5,'завтрак',['oves','kefir','yagody'],['Смешай полстакана хлопьев со стаканом кефира.','Добавь ягоды и убери в холодильник на ночь. Утром готово.']],
+['Творог с ягодами',3,'завтрак перекус',['tvorog','yagody'],['Выложи творог в тарелку, сверху ягоды. Сладость даст ягода, сахар не нужен.']],
+['Творожная запеканка без муки и сахара',35,'завтрак',['tvorog','yayca','banan'],['Разомни банан вилкой, смешай с 400 г творога и 2 яйцами.','Выложи в форму, запекай 25–30 минут при 180 °C.']],
+['Смузи из кефира и банана',3,'завтрак перекус',['kefir','banan'],['Взбей в блендере стакан кефира и банан. Без блендера разомни банан вилкой и размешай.']],
+['Йогурт с яблоком и миндалём',3,'перекус',['yogurt','yabl','mindal'],['Нарежь яблоко кубиками, залей йогуртом, посыпь миндалём.']],
+['Груша и горсть миндаля',1,'перекус',['grusha','mindal'],['Груша и 10–15 орехов. Перекус без готовки.']],
+['Яйца вкрутую с огурцом',10,'завтрак перекус',['yayca','og'],['Вари яйца 9 минут, остуди в холодной воде.','Подай с нарезанным огурцом и солью.']],
+['Гречка с яйцом',20,'завтрак обед',['grech','yayca'],['Залей стакан гречки двумя стаканами воды, вари под крышкой 15 минут.','Пока варится, свари или пожарь яйцо. Подай вместе.']],
+['Гречка с грибами и луком',25,'обед ужин',['grech','grib','luk'],['Поставь вариться гречку: 1 стакан на 2 стакана воды, 15 минут.','Обжарь лук и нарезанные грибы 10 минут, посоли.','Смешай с гречкой.']],
+['Пшённая каша с тыквой',30,'завтрак',['psheno','tykva'],['Нарежь тыкву кубиками, вари 10 минут.','Добавь промытое пшено (на стакан пшена 2,5 стакана воды), вари ещё 20 минут.']],
+['Салат из капусты и моркови',10,'обед ужин',['kap','mork','limon'],['Тонко нашинкуй капусту, натри морковь.','Посоли, помни руками, заправь соком лимона и маслом.']],
+['Овощной салат',7,'обед ужин',['pom','og','perec','zluk'],['Нарежь помидоры, огурцы, перец и зелёный лук.','Посоли и заправь маслом.']],
+['Салат со шпинатом и семечками',5,'обед ужин',['shpin','og','semech','limon'],['Смешай шпинат и нарезанный огурец.','Заправь лимоном и маслом, посыпь семечками.']],
+['Свёкла с чесноком и орехами',10,'обед',['svek','chesn','greck'],['Натри варёную свёклу (сварить заранее, 40–60 минут).','Добавь давленый чеснок, рубленые орехи, масло и соль.']],
+['Винегрет',30,'обед',['svek','kart','mork','luk'],['Отвари свёклу, картофель и морковь или возьми сваренные заранее.','Нарежь кубиками вместе с луком, заправь маслом и солью.']],
+['Курица с брокколи на сковороде',20,'обед ужин',['kur','brok','chesn'],['Нарежь курицу кусочками, обжарь 8–10 минут.','Добавь брокколи и чеснок, туши под крышкой 7 минут.']],
+['Курица с картошкой в духовке',45,'обед',['kur','kart','chesn'],['Нарежь картофель дольками, курицу кусками.','Посоли, добавь чеснок и масло, запекай 40 минут при 200 °C.']],
+['Куриный суп с овощами',35,'обед',['kur','kart','mork','luk'],['Залей курицу 2 литрами воды, вари 15 минут.','Добавь картофель, морковь и лук, вари ещё 15–20 минут, посоли.']],
+['Индейка с кабачком',20,'обед ужин',['indeyka','kab'],['Обжарь кусочки индейки 8 минут.','Добавь кабачок кубиками, туши под крышкой 8–10 минут.']],
+['Запечённая рыба с лимоном',25,'обед ужин',['ryba','limon','ukrop'],['Положи филе на фольгу, посоли, сверху ломтики лимона и укроп.','Заверни и запекай 20 минут при 200 °C.']],
+['Рыба с брокколи на пару',15,'ужин',['ryba','brok'],['Выложи рыбу и брокколи в пароварку или в сито над кипящей водой.','Готовь под крышкой 12–15 минут, посоли.']],
+['Чечевичный суп',30,'обед',['chech','mork','luk'],['Обжарь лук и морковь 5 минут.','Добавь стакан красной чечевицы и 1 литр воды, вари 20 минут, посоли.']],
+['Фасоль с помидорами и чесноком',15,'обед',['fasol','pom','chesn','petr'],['Возьми фасоль, сваренную заранее.','Потуши её с помидорами и чесноком 10 минут, посыпь петрушкой.']],
+['Нут с овощами',20,'обед ужин',['nut','pom','luk','chesn'],['Обжарь лук и чеснок, добавь помидоры.','Положи нут, сваренный заранее, туши 10 минут.']],
+['Рис с овощами',25,'обед',['ris','mork','perec','luk'],['Обжарь лук, морковь и перец 5 минут.','Добавь стакан риса и 2 стакана воды, вари под крышкой 18–20 минут.']],
+['Тушёный кабачок с помидором',20,'обед ужин',['kab','pom','luk','chesn'],['Обжарь лук, добавь кабачок кубиками.','Через 5 минут положи помидоры и чеснок, туши ещё 10 минут.']],
+['Овощи на сковороде',15,'ужин',['kab','perec','luk','pom'],['Нарежь овощи крупно.','Обжаривай на сильном огне 10–12 минут, помешивая, посоли.']],
+['Печёная тыква',30,'ужин перекус',['tykva'],['Нарежь тыкву дольками, сбрызни маслом, посоли.','Запекай 25–30 минут при 200 °C.']],
+['Картофель с укропом',25,'обед',['kart','ukrop'],['Отвари картофель 20 минут.','Посыпь укропом и добавь немного масла.']],
+['Печёные яблоки с орехами',25,'перекус',['yabl','greck'],['Вырежи серединку у яблок, положи внутрь рубленые орехи.','Запекай 20 минут при 180 °C. Сахар не нужен: яблоко сладкое само.']],
+['Тушёная капуста с морковью',30,'обед ужин',['kap','mork','luk'],['Обжарь лук и морковь.','Добавь нашинкованную капусту и полстакана воды, туши 20 минут.']],
+['Авокадо с яйцом',10,'завтрак',['avok','yayca'],['Свари яйцо 7–9 минут.','Разомни авокадо с солью и лимоном или без, положи рядом яйцо.']],
+['Запечённый лосось с брокколи',25,'обед ужин',['losos','brok'],['Выложи лосось и брокколи на противень, посоли, сбрызни маслом.','Запекай 15–20 минут при 200 °C.']],
+['Запечённая цветная капуста',30,'обед ужин',['cvkap','chesn'],['Разбери капусту на соцветия, смешай с маслом, солью и давленым чесноком.','Запекай 25 минут при 200 °C.']],
+['Баклажан с помидорами',30,'обед ужин',['bakl','pom','chesn'],['Нарежь баклажан кубиками, обжарь 10 минут.','Добавь помидоры и чеснок, туши ещё 10–15 минут.']],
+['Батат в духовке',35,'обед ужин',['batat'],['Нарежь батат дольками, смешай с маслом и солью.','Запекай 30 минут при 200 °C.']],
+['Киноа с овощами',20,'обед',['kinoa','og','pom'],['Промой стакан киноа, вари в 2 стаканах воды 15 минут.','Остуди, смешай с нарезанными огурцом и помидором, заправь маслом.']],
+['Скумбрия в духовке',30,'обед ужин',['skumbr','limon'],['Посоли рыбу, положи внутрь ломтики лимона.','Запекай 25 минут при 200 °C.']],
+['Финики с орехами',2,'перекус',['finik','greck'],['Вынь косточку из финика, вложи половинку ореха. Вместо конфет.']],
+["Омлет с грибами", 12, "завтрак ужин", ["yayca", "grib", "luk"], ["Обжарь лук и нарезанные грибы 5–6 минут.", "Залей взбитыми с солью яйцами, под крышкой 4–5 минут."]],
+["Скрэмбл с кабачком", 10, "завтрак", ["yayca", "kab"], ["Натри кабачок, обжарь 3 минуты, отожми лишнюю воду.", "Добавь яйца и мешай, пока не схватятся."]],
+["Яйца в помидорах", 15, "завтрак ужин", ["yayca", "pom", "chesn"], ["Потуши нарезанные помидоры с чесноком 7 минут.", "Сделай ямки, разбей яйца, под крышкой 5–6 минут."]],
+["Гречка с овощами", 20, "обед ужин", ["grech", "mork", "luk", "perec"], ["Свари гречку: 1 стакан на 2 стакана воды, 15 минут.", "Обжарь лук, морковь и перец, смешай с гречкой."]],
+["Гречка с курицей", 25, "обед", ["grech", "kur", "luk"], ["Поставь вариться гречку.", "Обжарь кусочки курицы с луком 10–12 минут, смешай с гречкой."]],
+["Рис с курицей и горошком", 25, "обед", ["ris", "kur", "gorosh"], ["Обжарь курицу 5 минут.", "Добавь стакан риса, 2 стакана воды и горошек, вари под крышкой 18 минут."]],
+["Курица в сметане", 25, "обед ужин", ["kur", "smetana", "luk"], ["Обжарь курицу с луком 10 минут.", "Добавь 3–4 ложки сметаны и полстакана воды, туши 10 минут."]],
+["Куриные бёдра с лимоном", 35, "обед ужин", ["kur", "limon", "chesn"], ["Натри курицу солью, чесноком и лимонным соком.", "Запекай 30 минут при 200 °C."]],
+["Куриная печень с луком", 15, "обед ужин", ["pechen", "luk"], ["Обжарь лук до мягкости.", "Добавь печень, жарь 6–8 минут, в конце посоли."]],
+["Индейка с брокколи", 20, "обед ужин", ["indeyka", "brok", "chesn"], ["Обжарь кусочки индейки 8 минут.", "Добавь брокколи и чеснок, туши под крышкой 7 минут."]],
+["Котлеты из индейки без хлеба", 25, "обед ужин", ["indeyka", "yayca", "luk"], ["Измельчи индейку с луком, добавь яйцо и соль.", "Сформуй котлеты, жарь по 5–6 минут с каждой стороны под крышкой."]],
+["Треска в духовке с овощами", 25, "обед ужин", ["treska", "pom", "kab"], ["Выложи треску и нарезанные овощи в форму, посоли, сбрызни маслом.", "Запекай 20 минут при 200 °C."]],
+["Лосось на сковороде", 12, "обед ужин", ["losos", "limon"], ["Посоли филе, жарь кожей вниз 5 минут.", "Переверни, ещё 3 минуты, полей лимоном."]],
+["Креветки с чесноком", 10, "обед ужин", ["krevet", "chesn"], ["Разогрей масло с давленым чесноком.", "Обжарь креветки 3–4 минуты до розового цвета."]],
+["Мидии в сметанном соусе", 15, "ужин", ["midii", "smetana", "chesn"], ["Обжарь чеснок, добавь мидии и полстакана воды, под крышкой 5 минут.", "Добавь сметану, прогрей 2 минуты."]],
+["Скумбрия с овощами в фольге", 30, "ужин", ["skumbr", "mork", "luk"], ["Положи рыбу на фольгу с нарезанными морковью и луком, посоли.", "Заверни и запекай 25 минут при 200 °C."]],
+["Салат с тунцом и яйцом", 10, "обед ужин", ["tunec", "yayca", "og"], ["Свари яйцо, нарежь с огурцом.", "Добавь обжаренный или отварной кусочками тунец, заправь маслом."]],
+["Борщ без мяса", 45, "обед", ["svek", "kap", "kart", "mork", "luk"], ["Отвари картофель 10 минут.", "Добавь натёртую свёклу, морковь, лук и капусту, вари ещё 20–25 минут, посоли."]],
+["Суп-пюре из тыквы", 30, "обед", ["tykva", "luk", "mork"], ["Отвари тыкву, лук и морковь в 1 литре воды 20 минут.", "Измельчи блендером, посоли."]],
+["Суп из брокколи", 25, "обед", ["brok", "kart", "luk"], ["Отвари картофель и лук 10 минут, добавь брокколи на 8 минут.", "Измельчи блендером, посоли."]],
+["Овощной суп", 30, "обед", ["kart", "mork", "luk", "kap"], ["Нарежь овощи, залей 1,5 литра воды.", "Вари 20–25 минут, посоли, добавь зелень."]],
+["Гороховый суп", 50, "обед", ["goroh", "mork", "luk", "kart"], ["Вари колотый горох 30 минут.", "Добавь картофель, морковь и лук, вари ещё 20 минут."]],
+["Тушёная фасоль стручковая с яйцом", 12, "ужин", ["struch", "yayca"], ["Отвари фасоль 5 минут.", "Обжарь её 2 минуты, влей взбитые яйца, помешивай до готовности."]],
+["Цветная капуста с яйцом", 15, "ужин", ["cvkap", "yayca"], ["Отвари соцветия 5 минут.", "Обжарь, залей взбитыми яйцами, под крышкой 4 минуты."]],
+["Брюссельская капуста в духовке", 25, "ужин", ["bryus", "chesn"], ["Разрежь кочанчики пополам, смешай с маслом, солью и чесноком.", "Запекай 20 минут при 200 °C."]],
+["Чечевица с овощами", 25, "обед ужин", ["chech", "mork", "luk", "pom"], ["Обжарь лук и морковь, добавь помидоры.", "Добавь стакан чечевицы и 2 стакана воды, туши 20 минут."]],
+["Хумус домашний", 10, "перекус", ["nut", "limon", "chesn", "kunzhut"], ["Измельчи варёный нут с лимонным соком, чесноком, кунжутом и маслом.", "Добавь немного воды до нужной густоты, посоли."]],
+["Булгур с овощами", 20, "обед", ["bulgur", "pom", "og", "petr"], ["Залей стакан булгура 2 стаканами кипятка, накрой на 15 минут.", "Смешай с огурцом, помидором и петрушкой, заправь маслом."]],
+["Перловка с грибами", 50, "обед", ["perlov", "grib", "luk"], ["Свари перловку: 1 стакан на 3 стакана воды, 40 минут.", "Обжарь грибы с луком, смешай."]],
+["Каша из киноа с ягодами", 15, "завтрак", ["kinoa", "moloko", "yagody"], ["Вари полстакана киноа в стакане молока 15 минут.", "Добавь ягоды."]],
+["Овсянка на молоке с бананом", 10, "завтрак", ["oves", "moloko", "banan"], ["Вари полстакана хлопьев в стакане молока 5–7 минут.", "Добавь нарезанный банан."]],
+["Сырники без муки", 20, "завтрак", ["tvorog", "yayca", "oves"], ["Смешай 300 г творога, яйцо и 2 ложки молотых овсяных хлопьев.", "Сформуй сырники, жарь по 3–4 минуты с каждой стороны."]],
+["Творог с зеленью", 5, "завтрак перекус", ["tvorog", "ukrop", "og"], ["Смешай творог с рубленым укропом и огурцом, посоли."]],
+["Кефир с ягодами и семечками", 3, "завтрак перекус", ["kefir", "yagody", "tykvsem"], ["Взбей кефир с ягодами, посыпь семечками."]],
+["Фруктовый салат с йогуртом", 5, "перекус", ["yabl", "banan", "yogurt"], ["Нарежь фрукты, залей йогуртом."]],
+["Гуакамоле", 7, "перекус", ["avok", "limon", "pom"], ["Разомни авокадо с лимонным соком и солью.", "Добавь мелко нарезанный помидор."]],
+["Салат из свёклы и чернослива с орехами", 10, "обед", ["svek", "chernosl", "greck"], ["Натри варёную свёклу.", "Добавь нарезанный чернослив и орехи, заправь сметаной или маслом."]],
+["Салат из рукколы с грушей", 5, "обед ужин", ["rukk", "grusha", "greck"], ["Смешай рукколу и ломтики груши.", "Посыпь орехами, заправь маслом и лимоном."]],
+["Морковный салат с яблоком", 7, "обед перекус", ["mork", "yabl", "limon"], ["Натри морковь и яблоко.", "Заправь лимонным соком и маслом."]],
+["Запечённые овощи", 35, "обед ужин", ["kart", "mork", "luk", "perec"], ["Нарежь овощи крупно, смешай с маслом и солью.", "Запекай 30 минут при 200 °C."]],
+["Утка с яблоками", 90, "обед", ["utka", "yabl"], ["Натри утку солью, наполни дольками яблок.", "Запекай 1,5 часа при 180 °C, поливая соком."]],
+["Сельдь с картофелем", 25, "обед ужин", ["seledka", "kart", "luk"], ["Отвари картофель 20 минут.", "Подай с филе сельди и кольцами лука, полей маслом."]]
+];
+const EN={"kart": "Potatoes", "batat": "Sweet Potatoes", "mork": "Carrots", "luk": "Onion", "por": "Leek", "chesn": "Garlic", "kap": "Cabbage", "cvkap": "Cauliflower", "brok": "Broccoli", "bryus": "Brussels Sprouts", "kab": "Courgettes", "bakl": "Aubergine", "pom": "Tomatoes", "og": "Cucumber", "perec": "Red Pepper", "svek": "Beetroot", "tykva": "Pumpkin", "shpin": "Spinach", "salat": "Lettuce", "rukk": "Rocket", "seld": "Celery", "gorosh": "Peas", "struch": "Green Beans", "kukur": "Sweetcorn", "grib": "Mushrooms", "ukrop": "Dill", "petr": "Parsley", "kinza": "Coriander", "bazil": "Basil", "zluk": "Spring Onions", "myata": "Mint", "yabl": "Apples", "grusha": "Pears", "banan": "Banana", "apels": "Orange", "limon": "Lemon", "vinog": "Grapes", "avok": "Avocado", "yagody": "Blueberries", "vishnya": "Cherry", "finik": "Dates", "izyum": "Raisins", "kuraga": "Dried Apricots", "oves": "Oats", "ris": "Rice", "perlov": "Barley", "bulgur": "Bulgur Wheat", "kinoa": "Quinoa", "chech": "Lentils", "fasol": "Kidney Beans", "nut": "Chickpeas", "goroh": "Split Peas", "yayca": "Eggs", "kur": "Chicken", "indeyka": "Turkey", "utka": "Duck", "pechen": "Chicken Livers", "ryba": "White Fish", "losos": "Salmon", "skumbr": "Mackerel", "krevet": "Prawns", "treska": "Cod", "tunec": "Tuna", "midii": "Mussels", "moloko": "Milk", "yogurt": "Yogurt", "smetana": "Sour Cream", "greck": "Walnuts", "mindal": "Almonds", "funduk": "Hazlenuts", "keshyu": "Cashew Nuts", "semech": "Sunflower Seeds", "tykvsem": "Pumpkin Seeds", "kunzhut": "Sesame Seed", "abrikos": "Apricot", "persik": "Peaches", "mango": "Mango", "ananas": "Pineapple", "mandar": "Clementines"};
+const NAME={};G.forEach(g=>g[1].forEach(([id,n])=>NAME[id]=n));
+const TIMES=[[0,'Любое время'],[10,'До 10 мин'],[20,'До 20 мин'],[30,'До 30 мин']];
+const MEALS=[['','Все'],['завтрак','Завтрак'],['обед','Обед'],['ужин','Ужин'],['перекус','Перекус']];
+const KEY='zhivaya-eda-app-v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={sel:[],time:0,meal:'',almost:true,custom:[],found:[],tab:'pick'};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function load(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  if(!s||!Array.isArray(s.sel))return;
+  const custom=Array.isArray(s.custom)?s.custom.filter(x=>typeof x==='string').slice(0,80):[];
+  custom.forEach(x=>NAME['c:'+x]=x);
+  st={sel:s.sel.filter(i=>NAME[i]),time:+s.time||0,meal:s.meal||'',almost:s.almost!==false,custom,found:Array.isArray(s.found)?s.found.slice(0,80):[],tab:['pick','list','web'].includes(s.tab)?s.tab:'pick'};
+}
+/* ---------- вкладки ---------- */
+function showTab(t){
+  st.tab=t;save();
+  document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  ['pick','list','web'].forEach(id=>$(id).hidden=id!==t);
+  scrollTo({top:0});
+}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
+$('toList').addEventListener('click',()=>showTab('list'));
+/* ---------- продукты ---------- */
+function drawPick(){
+  const on=new Set(st.sel);
+  $('groups').innerHTML=G.map(([g,items])=>'<div class="grp"><h3>'+g+'</h3><div class="chips">'+items.map(([id,n])=>'<button type="button" class="chip" data-id="'+id+'" aria-pressed="'+on.has(id)+'">'+n+'</button>').join('')+'</div></div>').join('');
+  $('mine').innerHTML=st.custom.length?st.custom.map(x=>{const id='c:'+x;return '<span class="mine"><button type="button" class="chip" data-id="'+esc(id)+'" aria-pressed="'+on.has(id)+'">'+esc(x)+'</button><button type="button" class="x" data-rm="'+esc(x)+'" aria-label="Удалить '+esc(x)+'">×</button></span>'}).join(''):'<p class="hint">Здесь будут продукты, которых нет в списке.</p>';
+}
+function toggle(b){const id=b.dataset.id,i=st.sel.indexOf(id);if(i<0)st.sel.push(id);else st.sel.splice(i,1);b.setAttribute('aria-pressed',i<0);changed()}
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)toggle(b)});
+$('mine').addEventListener('click',e=>{
+  const r=e.target.closest('[data-rm]');
+  if(r){const x=r.dataset.rm;st.custom=st.custom.filter(y=>y!==x);st.sel=st.sel.filter(i=>i!=='c:'+x);delete NAME['c:'+x];drawPick();changed();return}
+  const b=e.target.closest('.chip');if(b)toggle(b);
+});
+$('addf').addEventListener('submit',e=>{
+  e.preventDefault();
+  const x=$('newprod').value.trim().toLowerCase().slice(0,40).replace(/[<>]/g,'');
+  if(!x)return;
+  if(!st.custom.includes(x)&&!Object.values(NAME).includes(x)){st.custom.push(x);NAME['c:'+x]=x}
+  const id=Object.keys(NAME).find(k=>NAME[k]===x);
+  if(id&&!st.sel.includes(id))st.sel.push(id);
+  $('newprod').value='';drawPick();changed();
+});
+$('all').addEventListener('click',()=>{st.sel=Object.keys(NAME);drawPick();changed()});
+$('clear').addEventListener('click',()=>{st.sel=[];drawPick();changed()});
+/* ---------- базовые рецепты ---------- */
+function drawFilters(){
+  $('time').innerHTML=TIMES.map(([v,l])=>'<button type="button" data-t="'+v+'" aria-pressed="'+(st.time===v)+'">'+l+'</button>').join('');
+  $('meal').innerHTML=MEALS.map(([v,l])=>'<button type="button" data-m="'+v+'" aria-pressed="'+(st.meal===v)+'">'+l+'</button>').join('');
+  $('almost').checked=st.almost;
+}
+$('time').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.time=+b.dataset.t;drawFilters();changed()});
+$('meal').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.meal=b.dataset.m;drawFilters();changed()});
+$('almost').addEventListener('change',e=>{st.almost=e.target.checked;changed()});
+function word(n){const a=n%10,b=n%100;return a===1&&b!==11?'рецепт':a>=2&&a<=4&&(b<12||b>14)?'рецепта':'рецептов'}
+function card(r,miss){
+  const [name,t,meals,req,steps]=r;const m=new Set(miss);
+  return '<article class="card'+(miss.length?'':' ok')+'"><div class="top"><h3>'+name+'</h3><span class="time">'+t+' мин</span></div>'
+   +'<p class="meta">'+meals.split(' ').join(' · ')+'</p>'
+   +'<div class="ings">'+req.map(i=>m.has(i)?'<span class="miss">нет: '+NAME[i]+'</span>':'<span>'+NAME[i]+'</span>').join('')+'</div>'
+   +'<details><summary>Как готовить</summary><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol></details></article>';
+}
+function drawList(){
+  const on=new Set(st.sel);
+  const pool=R.filter(r=>(!st.time||r[1]<=st.time)&&(!st.meal||r[2].split(' ').includes(st.meal)));
+  const wm=pool.map(r=>[r,r[3].filter(i=>!on.has(i))]).sort((a,b)=>a[1].length-b[1].length||a[0][1]-b[0][1]);
+  const ready=wm.filter(x=>!x[1].length),one=wm.filter(x=>x[1].length===1);
+  let h='';
+  if(!st.sel.length){$('n').textContent='—';$('nlabel').textContent='отметь продукты';h='<p class="sub">Ничего не отмечено. Вот все рецепты ('+pool.length+'):</p><div class="cards">'+wm.map(x=>card(x[0],[])).join('')+'</div>'}
+  else{
+    $('n').textContent=ready.length;$('nlabel').textContent=word(ready.length)+' можно приготовить';
+    h=ready.length?'<p class="sub">Готовится из того, что есть</p><div class="cards">'+ready.map(x=>card(x[0],x[1])).join('')+'</div>':'<p class="empty">Из отмеченного пока ничего не складывается. Добавь продуктов, включи «не хватает одного продукта» или загляни во вкладку «Из интернета».</p>';
+    if(st.almost&&one.length)h+='<p class="sub">Не хватает одного продукта</p><div class="cards">'+one.map(x=>card(x[0],x[1])).join('')+'</div>';
+  }
+  if(!pool.length)h='<p class="empty">С такими фильтрами рецептов нет.</p>';
+  $('out').innerHTML=h;
+}
+function changed(){save();drawList()}
+/* ---------- рецепты из интернета (TheMealDB) ---------- */
+const API='https://www.themealdb.com/api/json/v1/1/';
+const BAD=/\b(flour|sugar|caster|icing|pasta|spaghetti|penne|fusilli|tagliatelle|linguine|macaroni|lasagne|noodle|vermicelli|bread|breadcrumb|baguette|brioche|bun|tortilla|wrap|pitta|naan|pastry|filo|puff|biscuit|cookie|cake|chocolate|cocoa|jam|syrup|honey|treacle|custard|condensed|gelatine|marshmallow|ketchup|mayonnaise|soy sauce|worcestershire|hoisin|oyster sauce|sweet chilli|bbq|barbecue sauce|stock cube|bouillon|gravy|margarine|cornflour|cornstarch|pork|bacon|ham|sausage|chorizo|salami|pepperoni|prosciutto|pancetta|lard|beef|steak|brisket|veal|lamb|mutton|goat|minced beef|beef mince|lamb mince|pork mince|black pudding|corned|spam|crisps|sprinkles|digestive|ice cream|cream cheese|processed)\b/i;
+const BASIC=/\b(salt|pepper|water|oil|butter|ghee|vinegar|cumin|paprika|turmeric|cinnamon|chilli powder|chili powder|cayenne|ginger|bay leaf|green chilli|chilli|chili|fenugreek|thyme|oregano|rosemary|nutmeg|clove|cardamom|coriander seed|cumin seed|garam masala|curry powder|mixed spice|allspice|sage|tarragon|fennel seed|mustard seed|star anise|saffron|ice|stock)s?\b/i;
+const RU={chicken:'курица','chicken breast':'куриная грудка','chicken thighs':'куриные бёдра',turkey:'индейка',duck:'утка',eggs:'яйца',egg:'яйцо',salmon:'лосось',cod:'треска','white fish':'белая рыба',mackerel:'скумбрия',prawns:'креветки',tuna:'тунец',mussels:'мидии',onion:'лук',onions:'лук','red onions':'красный лук',garlic:'чеснок','garlic clove':'зубчик чеснока',carrots:'морковь',potatoes:'картофель','sweet potatoes':'батат',tomatoes:'помидоры',tomato:'помидор',cucumber:'огурец',spinach:'шпинат',broccoli:'брокколи',cauliflower:'цветная капуста',cabbage:'капуста',courgettes:'кабачки',zucchini:'кабачок',aubergine:'баклажан',mushrooms:'грибы','red pepper':'красный перец','green pepper':'зелёный перец',peas:'горошек',leek:'лук-порей',celery:'сельдерей',pumpkin:'тыква',lettuce:'салат',lemon:'лимон',lime:'лайм',parsley:'петрушка',coriander:'кинза',dill:'укроп',basil:'базилик',mint:'мята','spring onions':'зелёный лук',rice:'рис',lentils:'чечевица',chickpeas:'нут','kidney beans':'фасоль',oats:'овсянка',quinoa:'киноа',milk:'молоко',yogurt:'йогурт','greek yogurt':'греческий йогурт','sour cream':'сметана','double cream':'сливки',apples:'яблоки',banana:'банан',avocado:'авокадо',almonds:'миндаль',walnuts:'грецкие орехи',olive:'оливки'};
+function ruIng(s){const k=s.toLowerCase().trim();return RU[k]||s}
+function meal2rec(m){
+  const ings=[];for(let i=1;i<=20;i++){const n=(m['strIngredient'+i]||'').trim();if(n)ings.push([n,(m['strMeasure'+i]||'').trim()])}
+  return {id:m.idMeal,name:m.strMeal,img:m.strMealThumb,cat:m.strCategory||'',area:m.strArea||m.strCountry||'',ings,instr:(m.strInstructions||'').replace(/\r/g,'').trim(),src:m.strSource||'',yt:m.strYoutube||'',ru:null};
+}
+function ownedWords(){return st.sel.map(i=>EN[i]).filter(Boolean).map(w=>w.toLowerCase())}
+function missingOf(r){const own=ownedWords();return r.ings.map(x=>x[0]).filter(n=>{const l=n.toLowerCase();return !BASIC.test(n)&&!own.some(w=>l.includes(w)||l.includes(w.replace(/s$/,''))||w.includes(l))})}
+async function j(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
+$('go').addEventListener('click',async()=>{
+  const ids=st.sel.filter(i=>EN[i]);
+  if(!ids.length){$('msg').textContent='Сначала отметь продукты во вкладке «Продукты».';return}
+  if(!navigator.onLine){$('msg').textContent='Нет интернета. Найденные раньше рецепты сохранены ниже.';return}
+  $('go').disabled=true;$('msg').textContent='Ищу рецепты…';
+  try{
+    const pick=ids.sort(()=>Math.random()-.5).slice(0,8);
+    const lists=await Promise.all(pick.map(i=>j(API+'filter.php?i='+encodeURIComponent(EN[i].replace(/ /g,'_'))).catch(()=>({meals:null}))));
+    const known=new Set(st.found.map(r=>r.id));
+    const cand=[...new Set(lists.flatMap(l=>(l.meals||[]).map(m=>m.idMeal)))].filter(id=>!known.has(id)).sort(()=>Math.random()-.5).slice(0,24);
+    $('msg').textContent='Проверяю '+cand.length+' рецептов на живую еду…';
+    const full=(await Promise.all(cand.map(id=>j(API+'lookup.php?i='+id).then(x=>x.meals&&x.meals[0]).catch(()=>null)))).filter(Boolean).map(meal2rec);
+    const good=full.filter(r=>!r.ings.some(x=>BAD.test(x[0])));
+    const fit=good.map(r=>[r,missingOf(r).length]).filter(x=>x[1]<=3).sort((a,b)=>a[1]-b[1]).map(x=>x[0]).slice(0,10);
+    st.found=fit.concat(st.found).slice(0,80);save();drawFound();
+    $('msg').textContent=fit.length?'Найдено новых рецептов: '+fit.length+'. Отброшено с мукой, сахаром или красным мясом: '+(full.length-good.length)+'.':'Новых подходящих рецептов не нашлось. Отметь больше продуктов и попробуй ещё раз.';
+  }catch(e){$('msg').textContent='Не получилось загрузить рецепты. Проверь интернет и попробуй ещё раз.'}
+  $('go').disabled=false;
+});
+function drawFound(){
+  const f=st.found;
+  $('found').innerHTML=f.length?'<p class="sub">Найденные рецепты ('+f.length+')</p><div class="cards">'+f.map((r,i)=>{
+    const miss=new Set(missingOf(r));const ru=r.ru;
+    return '<article class="card'+(miss.size?'':' ok')+'">'+(r.img?'<img class="thumb" loading="lazy" alt="" src="'+esc(r.img)+'/medium">':'')
+    +'<div class="top"><h3>'+esc(ru?ru.name:r.name)+'</h3></div>'
+    +'<p class="meta">'+esc([r.cat,r.area].filter(Boolean).join(' · '))+(miss.size?' · не хватает: '+miss.size:' · всё есть')+'</p>'
+    +'<div class="ings">'+r.ings.map((x,k)=>'<span'+(miss.has(x[0])?' class="miss"':'')+'>'+esc((ru?ru.ings[k]:ruIng(x[0]))+(x[1]?' — '+x[1]:''))+'</span>').join('')+'</div>'
+    +'<details><summary>Как готовить</summary><p class="txt">'+esc(ru?ru.instr:r.instr)+'</p></details>'
+    +(ru?'':'<button class="small" type="button" data-tr="'+i+'">Перевести на русский</button> ')
+    +'<button class="small" type="button" data-del="'+i+'">Удалить</button>'
+    +(r.src&&/^https:\/\//.test(r.src)?'<br><a class="src" href="'+esc(r.src)+'" target="_blank" rel="noopener">Источник</a>':'')
+    +'</article>'}).join('')+'</div>':'<p class="empty">Здесь появятся рецепты из интернета. Отметь продукты и нажми «Найти рецепты».</p>';
+}
+async function tr(text){
+  const parts=[];let cur='';
+  for(const s of text.split(/(?<=[.!?\n])\s+/)){if((cur+' '+s).length>450){if(cur)parts.push(cur);cur=s}else cur=cur?cur+' '+s:s}
+  if(cur)parts.push(cur);
+  const out=[];
+  for(const p of parts){
+    const r=await j('https://api.mymemory.translated.net/get?q='+encodeURIComponent(p)+'&langpair=en|ru');
+    const t=r&&r.responseData&&r.responseData.translatedText||'';
+    if(r.responseStatus!=200||/MYMEMORY WARNING|QUERY LENGTH/i.test(t))throw new Error('limit');
+    out.push(t);
+  }
+  return out.join(' ');
+}
+$('found').addEventListener('click',async e=>{
+  const d=e.target.closest('[data-del]');
+  if(d){st.found.splice(+d.dataset.del,1);save();drawFound();return}
+  const b=e.target.closest('[data-tr]');if(!b)return;
+  const r=st.found[+b.dataset.tr];if(!r)return;
+  b.disabled=true;b.textContent='Перевожу…';
+  try{
+    const name=await tr(r.name);
+    const ingsTxt=await tr(r.ings.map(x=>x[0]).join('; '));
+    const ings=ingsTxt.split(/\s*;\s*/);
+    const instr=await tr(r.instr);
+    r.ru={name,ings:r.ings.map((x,k)=>ings[k]||ruIng(x[0])),instr};save();drawFound();
+  }catch(err){
+    b.disabled=false;b.textContent='Перевести на русский';
+    const gt='https://translate.google.com/?sl=en&tl=ru&op=translate&text='+encodeURIComponent((r.name+'\n\n'+r.ings.map(x=>x[1]+' '+x[0]).join('\n')+'\n\n'+r.instr).slice(0,4500));
+    $('msg').innerHTML='Дневной лимит бесплатного перевода исчерпан. <a href="'+esc(gt)+'" target="_blank" rel="noopener">Открыть этот рецепт в Google Переводчике</a>.';
+    showTab('web');
+  }
+});
+/* ---------- установка и офлайн ---------- */
+let deferred=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').style.display='inline-block'});
+$('install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').style.display='none'});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* ---------- старт ---------- */
+load();drawPick();drawFilters();drawList();drawFound();showTab(st.tab);
+}
+</script>
+</body>
+</html>
