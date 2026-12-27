@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Живая еда</title>
-<meta name="description" content="Рецепты только из живых продуктов: отметь, что есть дома, и получи быстрые блюда со способом приготовления. Рецепты из интернета подгружаются сами: ингредиенты, шаги и фото.">
+<meta name="description" content="Рецепты только из живых продуктов: отметь, что есть дома, и получи быстрые блюда со способом приготовления. Большая база рецептов из интернета: фото, ингредиенты, шаги. Избранное без интернета.">
 <meta name="theme-color" content="#1f5a35">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -31,6 +31,11 @@ nav.tabs button{flex:none;min-height:48px;padding:10px 14px;border:0;border-bott
 .card h4{font-size:15px;font-weight:500;margin:14px 0 4px;color:var(--mut)}
 ul.il{margin:4px 0 0;padding-left:20px;font-size:15px}ul.il li{margin:3px 0}ul.il li.miss{color:var(--tom)}
 .rcards{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.nophoto{display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px}
+.star{flex:none;min-width:44px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--mut);display:flex;align-items:center;justify-content:center}
+.star .ic{margin:0;width:22px;height:22px}
+.star[aria-pressed=true]{color:var(--tom);border-color:var(--tom)}.star[aria-pressed=true] .ic{fill:var(--tom)}
+.from{color:var(--mut);font-size:13px;margin-top:10px}
 nav.tabs button[aria-selected=true]{color:var(--on);border-bottom-color:var(--on)}
 main.wrap{padding-top:18px;padding-bottom:40px}
 section[hidden]{display:none}
@@ -98,6 +103,7 @@ footer a{color:var(--on)}
     <button role="tab" type="button" data-tab="mine" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18l-2 11H5z"/><path d="M8 9l4-6 4 6"/><path d="M9 13v4M12 13v4M15 13v4"/></svg>Мои продукты <b class="badge" id="mycount">0</b></button>
     <button role="tab" type="button" data-tab="list" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Рецепты</button>
     <button role="tab" type="button" data-tab="web" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Из интернета</button>
+    <button role="tab" type="button" data-tab="fav" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Избранное <b class="badge" id="favcount">0</b></button>
   </div>
 </nav>
 
@@ -141,16 +147,31 @@ footer a{color:var(--on)}
 
 <section id="web" aria-label="Рецепты из интернета" hidden>
   <h2>Рецепты из интернета</h2>
-  <p class="hint">Подгружаются сами по отмеченным продуктам и сразу переводятся на русский. Блюда с мукой, сахаром, макаронами, свининой, говядиной и бараниной отбрасываются.</p>
+  <p class="hint">Русские рецепты из Викиучебника и зарубежные из открытых баз. База скачивается сама один раз и хранится в телефоне. Показываются блюда из отмеченных продуктов, без муки, сахара, свинины, говядины и баранины. Открытый рецепт сам переводится на русский.</p>
   <p id="msg" aria-live="polite"></p>
+  <div class="filters">
+    <div class="seg" id="wmode" role="group" aria-label="Какие рецепты показывать">
+      <button type="button" id="wm0" data-wm="0">Всё есть</button>
+      <button type="button" id="wm1" data-wm="1">Не хватает 1–2</button>
+      <button type="button" id="wm2" data-wm="2">Все рецепты</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="photo"> Только с фото</label>
+  </div>
   <div id="found"></div>
-  <div class="row"><button class="ghost" id="go" type="button">Ещё рецепты</button></div>
+  <div class="row"><button class="go" id="more" type="button" hidden>Показать ещё</button><button class="ghost" id="reload" type="button">Обновить базу</button></div>
+</section>
+
+<section id="fav" aria-label="Избранное" hidden>
+  <h2>Избранное</h2>
+  <p class="hint">Сохранено в телефоне, открывается без интернета.</p>
+  <div id="favout"></div>
+  <div class="row"><button class="go" id="savefile" type="button" hidden>Сохранить на телефон</button></div>
 </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Базовые рецепты написаны вручную, время примерное. Рецепты из интернета: <a href="https://www.themealdb.com/">TheMealDB</a>, перевод: Google Переводчик. Живая еда — продукты, которые выглядят так, как росли (группа 1 по NOVA). Продукт в магазине можно проверить по штрихкоду в <a href="https://world.openfoodfacts.org/">Open Food Facts</a>.</p>
+    <p>Базовые рецепты написаны вручную, время примерное. Рецепты из интернета: <a href="https://www.themealdb.com/">TheMealDB</a> и <a href="https://en.wikibooks.org/wiki/Cookbook:Recipes">Wikibooks Cookbook</a> и <a href="https://ru.wikibooks.org/wiki/%D0%9A%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F:%D0%A0%D0%B5%D1%86%D0%B5%D0%BF%D1%82%D1%8B">Викиучебник «Книга рецептов»</a> (лицензия CC BY-SA), перевод: Google Переводчик. Живая еда — продукты, которые выглядят так, как росли (группа 1 по NOVA). Продукт в магазине можно проверить по штрихкоду в <a href="https://world.openfoodfacts.org/">Open Food Facts</a>.</p>
   </div>
 </footer>
 
@@ -261,22 +282,23 @@ const MEALS=[['','Все'],['завтрак','Завтрак'],['обед','Об
 const KEY='zhivaya-eda-app-v1';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let st={sel:[],time:0,meal:'',almost:true,custom:[],found:[],tab:'pick',lastQ:''};
+let st={sel:[],time:0,meal:'',almost:true,custom:[],tab:'pick',wmode:1,photo:false};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function load(){
   let s=null;try{s=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   if(!s||!Array.isArray(s.sel))return;
   const custom=Array.isArray(s.custom)?s.custom.filter(x=>typeof x==='string').slice(0,80):[];
   custom.forEach(x=>NAME['c:'+x]=x);
-  st={sel:s.sel.filter(i=>NAME[i]),time:+s.time||0,meal:s.meal||'',almost:s.almost!==false,custom,found:Array.isArray(s.found)?s.found.slice(0,80):[],tab:['pick','mine','list','web'].includes(s.tab)?s.tab:'pick',lastQ:s.lastQ||''};
+  st={sel:s.sel.filter(i=>NAME[i]),time:+s.time||0,meal:s.meal||'',almost:s.almost!==false,custom,tab:['pick','mine','list','web','fav'].includes(s.tab)?s.tab:'pick',wmode:[0,1,2].includes(s.wmode)?s.wmode:1,photo:!!s.photo};
 }
 /* ---------- вкладки ---------- */
 function showTab(t){
   st.tab=t;save();
   document.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-  ['pick','mine','list','web'].forEach(id=>$(id).hidden=id!==t);
+  ['pick','mine','list','web','fav'].forEach(id=>$(id).hidden=id!==t);
   if(t==='mine')drawMine();
-  if(t==='web')autoSearch();
+  if(t==='web'){shown=20;drawWeb();loadDB()}
+  if(t==='fav')drawFav();
   scrollTo({top:0});
 }
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
@@ -348,7 +370,7 @@ function drawList(){
   if(!pool.length)h='<p class="empty">С такими фильтрами рецептов нет.</p>';
   $('out').innerHTML=h;
 }
-function changed(){save();drawList();$('mycount').textContent=st.sel.length;if(st.tab==='web')autoSearch(800)}
+function changed(){save();drawList();$('mycount').textContent=st.sel.length;if(st.tab==='web'){shown=20;drawWeb()}}
 /* ---------- рецепты из интернета (TheMealDB) ---------- */
 const API='https://www.themealdb.com/api/json/v1/1/';
 const BAD=/\b(flour|sugar|caster|icing|pasta|spaghetti|penne|fusilli|tagliatelle|linguine|macaroni|lasagne|noodle|vermicelli|bread|breadcrumb|baguette|brioche|bun|tortilla|wrap|pitta|naan|pastry|filo|puff|biscuit|cookie|cake|chocolate|cocoa|jam|syrup|honey|treacle|custard|condensed|gelatine|marshmallow|ketchup|mayonnaise|soy sauce|worcestershire|hoisin|oyster sauce|sweet chilli|bbq|barbecue sauce|stock cube|bouillon|gravy|margarine|cornflour|cornstarch|pork|bacon|ham|sausage|chorizo|salami|pepperoni|prosciutto|pancetta|lard|beef|steak|brisket|veal|lamb|mutton|goat|minced beef|beef mince|lamb mince|pork mince|black pudding|corned|spam|crisps|sprinkles|digestive|ice cream|cream cheese|processed)\b/i;
@@ -360,7 +382,7 @@ function meal2rec(m){
   return {id:m.idMeal,name:m.strMeal,img:m.strMealThumb,cat:m.strCategory||'',area:m.strArea||m.strCountry||'',ings,instr:(m.strInstructions||'').replace(/\r/g,'').trim(),src:m.strSource||'',yt:m.strYoutube||'',ru:null};
 }
 function ownedWords(){return st.sel.map(i=>EN[i]).filter(Boolean).map(w=>w.toLowerCase())}
-function missingOf(r){const own=ownedWords();return r.ings.map(x=>x[0]).filter(n=>{const l=n.toLowerCase();return !BASIC.test(n)&&!own.some(w=>l.includes(w)||l.includes(w.replace(/s$/,''))||w.includes(l))})}
+function missingOf(r){if(r.lang==='ru')return missRu(r);const own=ownedWords();return r.ings.map(x=>x[0]).filter(n=>{const l=n.toLowerCase();return !BASIC.test(n)&&!own.some(w=>l.includes(w)||l.includes(w.replace(/s$/,''))||w.includes(l))})}
 async function j(url){const r=await fetch(url);if(!r.ok)throw new Error(r.status);return r.json()}
 function stepsOf(t){
   t=(t||'').replace(/\r/g,'');
@@ -368,48 +390,218 @@ function stepsOf(t){
   if(L.length<2){const sn=t.replace(/\n/g,' ').split(/(?<=[.!?])\s+/).filter(Boolean);L=[];for(let i=0;i<sn.length;i+=2)L.push(sn.slice(i,i+2).join(' '))}
   return L;
 }
-const selKey=()=>st.sel.filter(i=>EN[i]).sort().join(',');
-let busy=false,timer=0;
-function autoSearch(delay){
-  clearTimeout(timer);
-  timer=setTimeout(()=>{if(st.tab==='web'&&selKey()&&(selKey()!==st.lastQ||!st.found.length))search();else{drawFound();translateAll()}},delay||0);
+/* ---------- хранилище в телефоне ---------- */
+const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('zhivaya-eda',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  return{get:async k=>{const d=await db();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+         set:async(k,v)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}}})();
+let DB=null,RUT={},FAV=[],loading=false,shown=20;
+const FKEY='zhivaya-eda-fav';
+try{FAV=JSON.parse(localStorage.getItem(FKEY)||'[]')}catch(e){FAV=[]}
+const saveFav=()=>{try{localStorage.setItem(FKEY,JSON.stringify(FAV))}catch(e){}};
+let ruTimer=0;const saveRu=()=>{clearTimeout(ruTimer);ruTimer=setTimeout(()=>idb.set('ru',RUT).catch(()=>{}),1500)};
+/* ---------- загрузка базы ---------- */
+function mealRec(m){const r=meal2rec(m);return{id:'m'+r.id,name:r.name,img:r.img?r.img+'/medium':'',ings:r.ings,steps:stepsOf(r.instr),src:'https://www.themealdb.com/meal/'+r.id,from:'TheMealDB'}}
+function wclean(s){
+  let t=s.replace(/<ref[^>]*\/>/g,'').replace(/<ref[\s\S]*?<\/ref>/g,'').replace(/<!--[\s\S]*?-->/g,'')
+   .replace(/\{\{convert\|([^|}]+)\|([^|}]+)[^}]*\}\}/gi,'$1 $2');
+  for(let i=0;i<4;i++)t=t.replace(/\{\{[^{}]*\}\}/g,'');
+  return t.replace(/\[\[(?:File|Image|Файл):[^\]]*\]\]/gi,'').replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g,(a,b)=>b.replace(/^Cookbook:/,''))
+   .replace(/\[https?:\/\/\S+\s+([^\]]+)\]/g,'$1').replace(/\[https?:\/\/[^\]]+\]/g,'').replace(/'{2,}/g,'').replace(/<[^>]+>/g,'')
+   .replace(/^[*#:;\s]+/,'').replace(/\s+/g,' ').trim();
 }
-async function search(){
-  if(busy)return;
-  const ids=st.sel.filter(i=>EN[i]);
-  if(!ids.length){$('msg').textContent='Сначала отметь продукты во вкладке «Продукты».';drawFound();return}
-  if(!navigator.onLine){$('msg').textContent='Нет интернета. Найденные раньше рецепты сохранены ниже.';drawFound();return}
-  busy=true;$('go').disabled=true;$('msg').textContent='Ищу рецепты в интернете…';
+function wikiRec(p){
+  const text=p.revisions&&p.revisions[0]&&(p.revisions[0].slots?p.revisions[0].slots.main.content:p.revisions[0].content)||'';
+  const parts=text.split(/^(==+)\s*([^=\n]+?)\s*\1\s*$/m);
+  let ing=[],stp=[];
+  for(let i=1;i<parts.length;i+=3){
+    const h=parts[i+1],body=parts[i+2]||'';
+    const items=body.split('\n').filter(l=>/^[*#]/.test(l)).map(wclean).filter(x=>x&&x.length<300);
+    if(/ingredient/i.test(h))ing=ing.concat(items);
+    else if(/procedure|direction|method|preparation|instruction|steps|cooking/i.test(h))stp=stp.concat(items);
+  }
+  if(ing.length<2||!stp.length)return null;
+  const name=p.title.replace(/^Cookbook:/,'');
+  return{id:'w'+p.pageid,name,img:p.thumbnail?p.thumbnail.source:'',ings:ing.map(x=>[x,'']),steps:stp,src:'https://en.wikibooks.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),from:'Wikibooks · CC BY-SA'};
+}
+const BADRU=/мук[аиуеоы](?![а-яё])|сахар|свин|говя|баран|телят|кролик|сал[оа](?![а-яё])|шпик|бекон|ветчин|колбас|сосис|сардел|макарон|спагетти|вермишел|лапш|хлеб|батон|булк|сухар|тест[оау](?![а-яё])|дрожж|разрыхл|крахмал|майонез|кетчуп|сгущ|шоколад|какао|варень|(?<![а-яё])м[её]д[аоу]?(?![а-яё])|джем|желатин|маргарин|печенье|торт|кекс|пирож|пирог|блин|оладь|вафл|пицц|кубик|морожен/i;
+const BASICRU=/(?<![а-яё])сол[ьиюя]|перец|перц|(?<![а-яё])вод[аыуе](?![а-яё])|масл|уксус|специ|лавров|гвоздик|кориц|паприк|куркум|имбир|зелень/i;
+function ruStems(){const out=[];st.sel.forEach(i=>{(NAME[i]||'').toLowerCase().replace(/ё/g,'е').split(/[\s,()-]+/).forEach(w=>{if(w.length>=3)out.push(w.length>5?w.slice(0,w.length-2):w.length>3?w.slice(0,4):w)})});return out}
+function missRu(r){const own=ruStems();return r.ings.map(x=>x[0]).filter(n=>{const l=n.toLowerCase().replace(/ё/g,'е');return !BASICRU.test(l)&&!own.some(w=>l.includes(w))})}
+function ruRec(p){
+  let text=p.revisions&&p.revisions[0]&&p.revisions[0].slots&&p.revisions[0].slots.main.content||'';
+  text=text.replace(/<ref[^>]*\/>/g,'').replace(/<ref[\s\S]*?<\/ref>/g,'').replace(/<!--[\s\S]*?-->/g,'');
+  let img='';const m=text.match(/Изображение\s*=\s*([^\n}]*)/);
+  if(m){const f=m[1].replace(/\[\[(?:Файл|File|Изображение|Image):/i,'').split('|')[0].replace(/\]\]/g,'').trim();if(/\.(jpe?g|png|webp|gif)$/i.test(f))img='https://ru.wikibooks.org/wiki/Special:FilePath/'+encodeURIComponent(f.replace(/ /g,'_'))+'?width=600'}
+  const parts=text.split(/^(==+)\s*([^=\n]+?)\s*\1\s*$/m);
+  let ing=[],stp=[];
+  const tbl=l=>{if(/^\s*(\{\||\|\+|\|-|\|\}|!)/.test(l))return '';if(/^\s*\|/.test(l)){const c=l.replace(/^\s*\|/,'').split('||').map(x=>x.trim()).filter(x=>x&&x!=='—'&&x!=='-');return c.slice(0,2).join(' — ')}return l};
+  const lines=b=>{const L=b.split('\n').map(tbl);const li=L.filter(l=>/^[*#]/.test(l));const hasT=L.some(l=>/ — /.test(l)&&!/^[*#]/.test(l));return (li.length&&!hasT?li:L).map(wclean).filter(x=>x&&x.length<400&&!/^\{\{|^__|^\{\||^\|/.test(x))};
+  for(let i=1;i<parts.length;i+=3){
+    const h=parts[i+1].toLowerCase(),b=parts[i+2]||'';
+    if(/состав|и?н?г?редиент|продукт|понадобится/.test(h))ing=ing.concat(lines(b));
+    else if(/приготовлен|способ|технолог|как готовить|^рецепт/.test(h))stp=stp.concat(lines(b));
+  }
+  if(!ing.length){
+    let skip=false;const ii=[],ss=[];
+    for(const raw of text.split('\n')){
+      const hm=raw.match(/^==+\s*([^=]+?)\s*==+\s*$/);
+      if(hm){skip=/примечан|ссылк|литератур|см\. также|посуда|галерея|история/i.test(hm[1]);continue}
+      if(skip)continue;
+      const l=tbl(raw);
+      if(/^\*/.test(l)||/ — /.test(l)){const x=wclean(l);if(x&&x.length<200)ii.push(x)}
+      else if(/^#/.test(l)){const x=wclean(l);if(x)ss.push(x)}
+      else if(!/^'''/.test(l)&&!/^\{\{|^\||^__/.test(l)){const x=wclean(l);if(x.length>40)ss.push(x)}
+    }
+    if(ii.length>=3){ing=ii;if(!stp.length)stp=ss}
+  }
+  if(ing.length<2||!stp.length)return null;
+  const tpl=(text.match(/Ингредиенты\s*=\s*([^\n}]*)/)||['',''])[1];
+  const name=p.title.replace(/^Рецепт:/,'');
+  if(BADRU.test(name+' '+tpl+' '+ing.join(' ')+' '+stp.join(' ')))return null;
+  return{id:'r'+p.pageid,lang:'ru',name,img,ings:ing.map(x=>[x,'']),steps:stp,src:'https://ru.wikibooks.org/wiki/'+encodeURIComponent(p.title.replace(/ /g,'_')),from:'Викиучебник «Книга рецептов» · CC BY-SA'};
+}
+const okRec=r=>r&&(r.lang==='ru'||(!BAD.test(r.name)&&!r.ings.some(x=>BAD.test(x[0]))));
+async function loadDB(force){
+  if(loading)return;
+  if(!force&&DB&&DB.length)return;
+  if(!navigator.onLine){$('msg').textContent='Нет интернета. База рецептов скачается, когда интернет появится.';return}
+  loading=true;$('reload').disabled=true;
+  const out=[];
   try{
-    st.lastQ=selKey();
-    const pick=ids.sort(()=>Math.random()-.5).slice(0,8);
-    const lists=await Promise.all(pick.map(i=>j(API+'filter.php?i='+encodeURIComponent(EN[i].replace(/ /g,'_'))).catch(()=>({meals:null}))));
-    const known=new Set(st.found.map(r=>r.id));
-    const cand=[...new Set(lists.flatMap(l=>(l.meals||[]).map(m=>m.idMeal)))].filter(id=>!known.has(id)).sort(()=>Math.random()-.5).slice(0,24);
-    $('msg').textContent='Проверяю '+cand.length+' рецептов на живую еду…';
-    const full=(await Promise.all(cand.map(id=>j(API+'lookup.php?i='+id).then(x=>x.meals&&x.meals[0]).catch(()=>null)))).filter(Boolean).map(meal2rec);
-    const good=full.filter(r=>!r.ings.some(x=>BAD.test(x[0])));
-    const fit=good.filter(r=>missingOf(r).length<=3).slice(0,10);
-    const keep=st.found.filter(r=>missingOf(r).length<=3);
-    st.found=fit.concat(keep).slice(0,60);save();drawFound();
-    $('msg').textContent=fit.length?'Новых рецептов: '+fit.length+'. Перевожу на русский…':'Новых подходящих рецептов не нашлось. Отметь больше продуктов.';
-    await translateAll();
-    if(fit.length)$('msg').textContent='Новых рецептов: '+fit.length+'.';
-  }catch(e){$('msg').textContent='Не получилось загрузить рецепты. Проверь интернет и нажми «Ещё рецепты».'}
-  busy=false;$('go').disabled=false;
+    let rc={},rn=0;
+    const rbase='https://ru.wikibooks.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=categorymembers&gcmtitle=%D0%9A%D0%B0%D1%82%D0%B5%D0%B3%D0%BE%D1%80%D0%B8%D1%8F:%D0%A0%D0%B5%D1%86%D0%B5%D0%BF%D1%82%D1%8B&gcmnamespace=104&gcmlimit=50&prop=revisions&rvprop=content&rvslots=main';
+    for(let guard=0;guard<60;guard++){
+      const r=await j(rbase+Object.entries(rc).map(([k,v])=>'&'+k+'='+encodeURIComponent(v)).join(''));
+      for(const p of (r.query&&r.query.pages)||[]){if(p.revisions){rn++;const w=ruRec(p);if(w)out.push(w)}}
+      $('msg').textContent='Скачиваю русские рецепты: просмотрено '+rn+', подошло '+out.length+'…';
+      if(!r.continue)break;rc=r.continue;
+    }
+    if(!DB||!DB.length){DB=out.slice();drawWeb()}
+    $('msg').textContent='Скачиваю рецепты из TheMealDB…';
+    const L='abcdefghijklmnopqrstuvwxyz'.split('');
+    const meals=(await Promise.all(L.map(c=>j(API+'search.php?f='+c).then(x=>x.meals||[]).catch(()=>[])))).flat();
+    meals.map(mealRec).filter(okRec).forEach(r=>out.push(r));
+    if(DB.length<out.length&&!(force&&DB.length>out.length)){DB=out.slice();drawWeb()}
+    let cont={},n=0;
+    const base='https://en.wikibooks.org/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=categorymembers&gcmtitle=Category:Recipes&gcmnamespace=102&gcmlimit=50&prop=revisions%7Cpageimages&rvprop=content&rvslots=main&piprop=thumbnail&pithumbsize=600';
+    for(let guard=0;guard<150;guard++){
+      const q=base+Object.entries(cont).map(([k,v])=>'&'+k+'='+encodeURIComponent(v)).join('');
+      const r=await j(q);
+      const pages=(r.query&&r.query.pages)||[];
+      for(const p of pages){if(p.revisions){n++;const w=wikiRec(p);if(okRec(w))out.push(w)}}
+      $('msg').textContent='Скачиваю рецепты из Wikibooks: просмотрено '+n+', подошло '+out.length+'…';
+      if(!r.continue)break;
+      cont=r.continue;
+    }
+  }catch(e){}
+  if(out.length>(DB?DB.length:0)/2){DB=out;await idb.set('db',{t:Date.now(),list:DB}).catch(()=>{})}
+  loading=false;$('reload').disabled=false;
+  $('msg').textContent=DB&&DB.length?'В базе '+DB.length+' рецептов из живых продуктов. Они сохранены в телефоне.':'Не получилось скачать рецепты. Проверь интернет и нажми «Обновить базу».';
+  drawWeb();
 }
-$('go').addEventListener('click',()=>search());
-function drawFound(){
-  const f=st.found.map(r=>[r,new Set(missingOf(r))]).sort((a,b)=>a[1].size-b[1].size);
-  $('found').innerHTML=f.length?'<div class="rcards">'+f.map(([r,miss])=>{
-    const ru=r.ru&&r.ru.steps?r.ru:null;
-    const steps=ru?ru.steps:stepsOf(r.instr);
-    return '<article class="card'+(miss.size?'':' ok')+'">'+(r.img?'<img class="photo" loading="lazy" alt="Готовое блюдо" src="'+esc(r.img)+'/medium">':'')
-    +'<h3>'+esc(ru?ru.name:r.name)+'</h3>'
-    +'<p class="meta">'+(miss.size?'не хватает: '+miss.size:'всё есть')+'</p>'
-    +'<h4>Ингредиенты</h4><ul class="il">'+r.ings.map((x,k)=>'<li'+(miss.has(x[0])?' class="miss"':'')+'>'+esc(ru?(ru.ings[k]||ruIng(x[0])):(x[1]?x[1]+' ':'')+ruIng(x[0]))+'</li>').join('')+'</ul>'
-    +'<h4>Как готовить</h4><ol>'+steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
-    +'</article>'}).join('')+'</div>':'<p class="empty">Отметь продукты, и рецепты появятся здесь сами.</p>';
+/* ---------- перевод ---------- */
+async function translateNames(list){
+  const need=list.filter(r=>r.lang!=='ru'&&!(RUT[r.id]&&RUT[r.id].name));
+  if(!need.length)return;
+  try{
+    const L=await trLines(need.map(r=>r.name.replace(/\n/g,' ')));
+    if(L){need.forEach((r,i)=>{RUT[r.id]=Object.assign(RUT[r.id]||{},{name:L[i]})});saveRu()}
+    else for(const r of need){const x=await trLines([r.name]);if(x){RUT[r.id]=Object.assign(RUT[r.id]||{},{name:x[0]})}}
+    saveRu();
+  }catch(e){}
+  document.querySelectorAll('[data-rid]').forEach(el=>{const t=RUT[el.dataset.rid];const h=el.querySelector('h3');if(t&&t.name&&h)h.textContent=t.name});
+}
+async function translateFull(r){
+  const t=RUT[r.id]||{};
+  if(t.steps)return t;
+  const ings=await trLines(r.ings.map(x=>(x[1]?x[1]+' ':'')+x[0]))||r.ings.map(x=>(x[1]?x[1]+' ':'')+ruIng(x[0]));
+  const steps=await trLines(r.steps)||r.steps;
+  const name=t.name||((await trLines([r.name]))||[r.name])[0];
+  RUT[r.id]={name,ings,steps};saveRu();return RUT[r.id];
+}
+/* ---------- карточка ---------- */
+const isFav=id=>FAV.some(f=>f.r.id===id);
+const STAR='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
+function body(r,t,miss){
+  return '<h4>Ингредиенты</h4><ul class="il">'+r.ings.map((x,k)=>'<li'+(miss&&miss.has(x[0])?' class="miss"':'')+'>'+esc(t&&t.ings?(t.ings[k]||x[0]):r.lang==='ru'?x[0]:(x[1]?x[1]+' ':'')+ruIng(x[0]))+'</li>').join('')+'</ul>'
+   +'<h4>Как готовить</h4><ol>'+(t&&t.steps?t.steps:r.steps).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'
+   +'<p class="from">'+esc(r.from)+'</p>';
+}
+function rcard(r,miss,open){
+  const t=RUT[r.id];
+  return '<article class="card'+(miss&&!miss.size?' ok':'')+'" data-rid="'+esc(r.id)+'">'
+   +(r.img?'<img class="photo" loading="lazy" alt="Готовое блюдо" src="'+esc(r.img)+'">':'<div class="photo nophoto">без фото</div>')
+   +'<div class="top"><h3>'+esc(t&&t.name?t.name:r.name)+'</h3><button type="button" class="star" data-fav="'+esc(r.id)+'" aria-pressed="'+isFav(r.id)+'" aria-label="В избранное">'+STAR+'</button></div>'
+   +(miss?'<p class="meta">'+(miss.size?'не хватает: '+miss.size:'всё есть')+'</p>':'')
+   +'<details'+(open?' open':'')+'><summary>Открыть рецепт</summary><div class="rb">'+body(r,t&&t.steps?t:null,miss)+'</div></details></article>';
+}
+/* ---------- список ---------- */
+function pool(){
+  if(!DB)return[];
+  const sel=st.sel.filter(i=>EN[i]).length;
+  let L=DB.map(r=>[r,new Set(missingOf(r))]);
+  if(st.photo)L=L.filter(x=>x[0].img);
+  if(sel&&st.wmode<2)L=L.filter(x=>x[1].size<=(st.wmode?2:0));
+  return L.sort((a,b)=>a[1].size-b[1].size||(b[0].img?1:0)-(a[0].img?1:0)||(b[0].lang==='ru'?1:0)-(a[0].lang==='ru'?1:0));
+}
+function drawWeb(){
+  ['wm0','wm1','wm2'].forEach((id,i)=>$(id).setAttribute('aria-pressed',st.wmode===i));
+  $('photo').checked=!!st.photo;
+  if(!DB||!DB.length){$('found').innerHTML='<p class="empty">База рецептов ещё не скачана.</p>';$('more').hidden=true;return}
+  const L=pool();
+  const head=st.sel.filter(i=>EN[i]).length?'<p class="sub">Подходит рецептов: '+L.length+'</p>':'<p class="sub">Отметь продукты, чтобы видеть блюда из них. Пока показаны все рецепты ('+L.length+').</p>';
+  const page=L.slice(0,shown);
+  $('found').innerHTML=head+(L.length?'<div class="rcards">'+page.map(([r,m])=>rcard(r,m)).join('')+'</div>':'<p class="empty">Из отмеченного ничего не нашлось. Нажми «Не хватает 1–2» или отметь больше продуктов.</p>');
+  $('more').hidden=L.length<=shown;
+  translateNames(page.map(x=>x[0]));
+}
+$('wmode').addEventListener('click',e=>{const b=e.target.closest('[data-wm]');if(!b)return;st.wmode=+b.dataset.wm;shown=20;save();drawWeb()});
+$('photo').addEventListener('change',e=>{st.photo=e.target.checked;shown=20;save();drawWeb()});
+$('more').addEventListener('click',()=>{shown+=20;drawWeb()});
+$('reload').addEventListener('click',()=>loadDB(true));
+/* ---------- открыть, избранное ---------- */
+function findRec(id){return (DB||[]).find(r=>r.id===id)||(FAV.find(f=>f.r.id===id)||{}).r}
+document.addEventListener('toggle',async e=>{
+  const d=e.target;if(!d.matches||!d.matches('details')||!d.open)return;
+  const art=d.closest('[data-rid]');if(!art)return;
+  const r=findRec(art.dataset.rid);if(!r||r.lang==='ru'||(RUT[r.id]&&RUT[r.id].steps))return;
+  const rb=d.querySelector('.rb');rb.insertAdjacentHTML('afterbegin','<p class="hint tr">Перевожу на русский…</p>');
+  try{const t=await translateFull(r);rb.innerHTML=body(r,t,new Set(missingOf(r)));const h=art.querySelector('h3');if(h)h.textContent=t.name;
+    const f=FAV.find(x=>x.r.id===r.id);if(f){f.t=t;saveFav()}}
+  catch(err){const p=rb.querySelector('.tr');if(p)p.textContent='Перевод сейчас недоступен, показан оригинал.'}
+},true);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-fav]');if(!b)return;
+  const id=b.dataset.fav;
+  if(isFav(id))FAV=FAV.filter(f=>f.r.id!==id);
+  else{const r=findRec(id);if(r){FAV.unshift({r,t:RUT[id]||null});if(r.img)fetch(r.img,{mode:'no-cors'}).catch(()=>{})}}
+  saveFav();
+  document.querySelectorAll('[data-fav="'+id+'"]').forEach(x=>x.setAttribute('aria-pressed',isFav(id)));
+  $('favcount').textContent=FAV.length;
+  if(st.tab==='fav')drawFav();
+});
+function drawFav(){
+  $('favcount').textContent=FAV.length;
+  $('favout').innerHTML=FAV.length?'<div class="rcards">'+FAV.map(f=>{if(f.t)RUT[f.r.id]=Object.assign(RUT[f.r.id]||{},f.t);return rcard(f.r,null)}).join('')+'</div>':'<p class="empty">Нажми звёздочку на рецепте, и он появится здесь. Избранное хранится в телефоне и открывается без интернета.</p>';
+  $('savefile').hidden=!FAV.length;
+}
+async function toData(url){try{const b=await fetch(url).then(r=>{if(!r.ok)throw 0;return r.blob()});return await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(b)})}catch(e){return url}}
+$('savefile').addEventListener('click',async()=>{
+  const b=$('savefile');b.disabled=true;b.textContent='Готовлю файл…';
+  let h='<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мои рецепты — Живая еда</title><style>body{font:16px/1.55 system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;color:#14211a}img{width:100%;border-radius:10px}article{border-bottom:1px solid #d3e2d6;padding:18px 0}h2{margin:10px 0 4px}h3{font-size:15px;color:#566a5c;margin:12px 0 4px}small{color:#566a5c}</style></head><body><h1>Мои рецепты</h1>';
+  for(const f of FAV){
+    const r=f.r,t=f.t||RUT[r.id]||{};
+    const img=r.img?await toData(r.img):'';
+    h+='<article>'+(img?'<img alt="" src="'+esc(img)+'">':'')+'<h2>'+esc(t.name||r.name)+'</h2><h3>Ингредиенты</h3><ul>'+r.ings.map((x,k)=>'<li>'+esc(t.ings?(t.ings[k]||x[0]):(x[1]?x[1]+' ':'')+x[0])+'</li>').join('')+'</ul><h3>Как готовить</h3><ol>'+(t.steps||r.steps).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol><small>'+esc(r.from)+'</small></article>';
+  }
+  h+='</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='moi-recepty.html';document.body.appendChild(a);a.click();a.remove();
+  b.disabled=false;b.textContent='Сохранить на телефон';
+});
+async function initDB(){
+  try{const d=await idb.get('db');if(d&&d.list)DB=d.list;const r=await idb.get('ru');if(r)RUT=r}catch(e){}
+  if(st.tab==='web')drawWeb();
+  if(!DB||!DB.length||(Date.now()-((await idb.get('db').catch(()=>null))||{t:0}).t>14*864e5))loadDB(true);
 }
 async function gtx(text){
   const parts=[];let cur='';
@@ -441,28 +633,13 @@ async function trLines(arr){
   const L=t.split('\n').map(x=>x.trim()).filter(Boolean);
   return L.length===arr.length?L:null;
 }
-let trBusy=false;
-async function translateAll(){
-  if(trBusy)return;trBusy=true;
-  for(const r of st.found){
-    if(r.ru&&r.ru.steps)continue;
-    try{
-      const steps=stepsOf(r.instr);
-      const name=(await trLines([r.name])||[r.name])[0];
-      const ings=await trLines(r.ings.map(x=>(x[1]?x[1]+' ':'')+x[0]))||r.ings.map(x=>(x[1]?x[1]+' ':'')+ruIng(x[0]));
-      const st2=await trLines(steps)||steps;
-      r.ru={name,ings,steps:st2};save();drawFound();
-    }catch(e){break}
-  }
-  trBusy=false;
-}
 /* ---------- установка и офлайн ---------- */
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').style.display='inline-block'});
 $('install').addEventListener('click',async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').style.display='none'});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 /* ---------- старт ---------- */
-load();drawPick();drawFilters();drawList();drawFound();$('mycount').textContent=st.sel.length;showTab(st.tab);
+load();drawPick();drawFilters();drawList();$('mycount').textContent=st.sel.length;$('favcount').textContent=FAV.length;showTab(st.tab);initDB();
 }
 </script>
 </body>
