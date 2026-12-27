@@ -39,6 +39,10 @@ ul.il{margin:4px 0 0;padding-left:20px;font-size:15px}ul.il li{margin:3px 0}ul.i
 .sec{margin-top:22px;padding-top:6px}.sec+.sec{border-top:1.5px solid var(--line);margin-top:28px;padding-top:18px}
 .sechead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .sechead h2{font-size:20px}.cnt{font-size:14px;font-weight:400;color:var(--mut)}
+.ver{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px!important;color:#d9eadf;margin-top:10px!important}
+.verbtn{min-height:36px;padding:4px 12px;border-radius:9px;border:1.5px solid #ffffff88;background:none;color:#fff;font-size:13px}
+.verbtn.new{background:var(--tom);border-color:var(--tom)}
+.vermsg{font-size:13px!important;color:#fff!important;min-height:0;margin:4px 0 0!important}
 nav.tabs button[aria-selected=true]{color:var(--on);border-bottom-color:var(--on)}
 main.wrap{padding-top:18px;padding-bottom:40px}
 section[hidden]{display:none}
@@ -94,6 +98,8 @@ footer a{color:var(--on)}
     <div>
       <h1>Живая еда</h1>
       <p>Отметь, какие продукты есть дома, и сразу получишь быстрые блюда из них со способом приготовления. Только живые продукты: без муки, сахара, свинины и говядины.</p>
+      <p class="ver"><span id="dbinfo">База рецептов ещё не скачана</span> <button type="button" class="verbtn" id="dbupd">Обновить базу</button> <button type="button" class="verbtn new" id="upd" hidden>Новая версия приложения — обновить</button></p>
+      <p class="vermsg" id="vermsg" aria-live="polite"></p>
       <button class="ghost install" id="install" type="button" style="color:#fff;border-color:#ffffff88">Установить как приложение</button>
     </div>
     <div class="count"><b id="n">—</b><span id="nlabel">отметь продукты</span></div>
@@ -393,7 +399,7 @@ function stepsOf(t){
 const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('zhivaya-eda',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   return{get:async k=>{const d=await db();return new Promise((res,rej)=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
          set:async(k,v)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}}})();
-let DB=null,RUT={},FAV=[],loading=false,shown=20;
+let DBT=0,DB=null,RUT={},FAV=[],loading=false,shown=20;
 const FKEY='zhivaya-eda-fav';
 try{FAV=JSON.parse(localStorage.getItem(FKEY)||'[]')}catch(e){FAV=[]}
 const saveFav=()=>{try{localStorage.setItem(FKEY,JSON.stringify(FAV))}catch(e){}};
@@ -465,7 +471,7 @@ async function loadDB(force){
   if(loading)return;
   if(!force&&DB&&DB.length)return;
   if(!navigator.onLine){$('msg').textContent='Нет интернета. База рецептов скачается, когда интернет появится.';return}
-  loading=true;$('reload').disabled=true;
+  loading=true;$('reload').disabled=true;$('dbupd').disabled=true;$('dbupd').textContent='Обновляю…';
   const out=[];
   try{
     let rc={},rn=0;
@@ -494,8 +500,8 @@ async function loadDB(force){
       cont=r.continue;
     }
   }catch(e){}
-  if(out.length>(DB?DB.length:0)/2){DB=out;await idb.set('db',{t:Date.now(),list:DB}).catch(()=>{})}
-  loading=false;$('reload').disabled=false;
+  if(out.length>(DB?DB.length:0)/2){DB=out;DBT=Date.now();await idb.set('db',{t:DBT,list:DB}).catch(()=>{})}
+  loading=false;$('reload').disabled=false;$('dbupd').disabled=false;$('dbupd').textContent='Обновить базу';showDbInfo();
   $('msg').textContent=DB&&DB.length?'В базе '+DB.length+' рецептов из живых продуктов. Они сохранены в телефоне.':'Не получилось скачать рецепты. Проверь интернет и нажми «Обновить базу».';
   drawWeb();
 }
@@ -599,7 +605,8 @@ $('savefile').addEventListener('click',async()=>{
   b.disabled=false;b.textContent='Сохранить на телефон';
 });
 async function initDB(){
-  try{const d=await idb.get('db');if(d&&d.list)DB=d.list;const r=await idb.get('ru');if(r)RUT=r}catch(e){}
+  try{const d=await idb.get('db');if(d&&d.list){DB=d.list;DBT=d.t||0}const r=await idb.get('ru');if(r)RUT=r}catch(e){}
+  showDbInfo();
   if(st.tab==='web')drawWeb();
   if(!DB||!DB.length||(Date.now()-((await idb.get('db').catch(()=>null))||{t:0}).t>14*864e5))loadDB(true);
 }
@@ -633,6 +640,29 @@ async function trLines(arr){
   const L=t.split('\n').map(x=>x.trim()).filter(Boolean);
   return L.length===arr.length?L:null;
 }
+/* ---------- версия и обновление ---------- */
+const APP_VERSION='6';
+function showDbInfo(){
+  if(!DB||!DB.length||!DBT){$('dbinfo').textContent='База рецептов ещё не скачана';return}
+  const d=new Date(DBT),z=n=>String(n).padStart(2,'0');
+  $('dbinfo').textContent='База рецептов: '+DB.length+' рецептов, обновлена '+z(d.getDate())+'.'+z(d.getMonth()+1)+'.'+d.getFullYear()+' в '+z(d.getHours())+':'+z(d.getMinutes())+'. Следующее автообновление через 14 дней.';
+}
+$('dbupd').addEventListener('click',()=>{if(!navigator.onLine){$('vermsg').textContent='Нет интернета, обновить базу сейчас не получится.';return}$('vermsg').textContent='';loadDB(true)});
+if(/[?&]v=\d/.test(location.search)){history.replaceState(null,'',location.pathname);$('vermsg').textContent='Приложение обновлено.'}
+async function hardReload(){
+  $('vermsg').textContent='Обновляю приложение…';
+  try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+  location.replace(location.pathname+'?v='+Date.now());
+}
+async function checkUpdate(){
+  try{
+    const h=await fetch('index.html?check='+Date.now(),{cache:'no-store'}).then(r=>r.text());
+    const m=h.match(/APP_VERSION='(\d+)'/);
+    if(m&&+m[1]>+APP_VERSION)$('upd').hidden=false;
+  }catch(e){}
+}
+$('upd').addEventListener('click',hardReload);
+checkUpdate();
 /* ---------- установка и офлайн ---------- */
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').style.display='inline-block'});
