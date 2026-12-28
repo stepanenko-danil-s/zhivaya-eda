@@ -149,3 +149,7 @@ footer a{color:var(--leaf)}
 .secswitch button[aria-pressed=true]{background:var(--leaf);color:#fff;box-shadow:0 2px 6px rgba(31,77,49,.25)}
 .secswitch+.sec{margin-top:12px}
 @media (min-width:900px){.secswitch{top:66px}}
+
+button.stat{width:100%;border:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.stat:active{transform:scale(.99)}
+.stat .go-ic{width:22px;height:22px;margin-left:auto;flex:none;fill:none;stroke:#dcebdf;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}

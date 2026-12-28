@@ -11,13 +11,13 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
     <div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43c-9 0-15-6.5-15-15C9 18 17 8 27 6c6-1 12 0 14 2 2 2 3 8 2 14-2 10-10 21-19 21z"/><path d="M12 40c6-9 13-16 24-24"/><path d="M22 30l-1-8M28 24l-1-7M18 35l-6-1M24 28l-7-2"/></svg><div><h1>Живая еда</h1><p class="tag">Рецепты только из живых продуктов</p></div></div>
-    <div class="stat"><b id="n">—</b><span id="nlabel">отметь продукты</span></div>
+    <button type="button" class="stat" id="statbtn" aria-label="Показать рецепты"><b id="n">—</b><span id="nlabel">отметь продукты</span><svg class="go-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     <div class="dbline"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span id="dbinfo">База рецептов ещё не скачана</span><button type="button" class="link" id="dbupd">Обновить базу</button></div>
     <button type="button" class="newver" id="upd" hidden>Новая версия приложения — обновить</button>
     <p class="vermsg" id="vermsg" aria-live="polite"></p>
@@ -41,7 +41,7 @@
   <div id="groups"></div>
   <div class="grp">
     <h3>Свои продукты</h3>
-    <div class="chips" id="mine"></div>
+    <div class="chips" id="custom"></div>
     <form class="add" id="addf">
       <label for="newprod" class="vh">Новый продукт</label>
       <input id="newprod" type="text" placeholder="Например: тофу, щавель" maxlength="40" autocomplete="off">
@@ -233,7 +233,7 @@ function drawPick(){
   const [t,gs]=SECS[si];const all=ids[si].every(i=>on.has(i));
   $('groups').innerHTML=sw+'<div class="sec"><div class="sechead"><h2>'+t+'</h2><button type="button" class="ghost" data-sec="'+si+'">'+(all?'Снять все':'Отметить все')+'</button></div>'
     +gs.map(([g,items])=>'<div class="grp"><h3>'+g+'</h3><div class="chips">'+items.map(([id,n])=>'<button type="button" class="chip" data-id="'+id+'" aria-pressed="'+on.has(id)+'">'+n+'</button>').join('')+'</div></div>').join('')+'</div>';
-  $('mine').innerHTML=st.custom.length?st.custom.map(x=>{const id='c:'+x;return '<span class="mine"><button type="button" class="chip" data-id="'+esc(id)+'" aria-pressed="'+on.has(id)+'">'+esc(x)+'</button><button type="button" class="x" data-rm="'+esc(x)+'" aria-label="Удалить '+esc(x)+'">×</button></span>'}).join(''):'<p class="hint">Здесь будут продукты, которых нет в списке.</p>';
+  $('custom').innerHTML=st.custom.length?st.custom.map(x=>{const id='c:'+x;return '<span class="mine"><button type="button" class="chip" data-id="'+esc(id)+'" aria-pressed="'+on.has(id)+'">'+esc(x)+'</button><button type="button" class="x" data-rm="'+esc(x)+'" aria-label="Удалить '+esc(x)+'">×</button></span>'}).join(''):'<p class="hint">Здесь будут продукты, которых нет в списке.</p>';
 }
 function toggle(b){const id=b.dataset.id,i=st.sel.indexOf(id);if(i<0)st.sel.push(id);else st.sel.splice(i,1);b.setAttribute('aria-pressed',i<0);changed()}
 $('groups').addEventListener('click',e=>{
@@ -242,7 +242,7 @@ $('groups').addEventListener('click',e=>{
   if(s2){const ids=SECS[+s2.dataset.sec][1].flatMap(g=>g[1].map(x=>x[0]));const all=ids.every(i=>st.sel.includes(i));
     st.sel=all?st.sel.filter(i=>!ids.includes(i)):[...new Set(st.sel.concat(ids))];drawPick();changed();return}
   const b=e.target.closest('.chip');if(b){toggle(b);drawPick()}});
-$('mine').addEventListener('click',e=>{
+$('custom').addEventListener('click',e=>{
   const r=e.target.closest('[data-rm]');
   if(r){const x=r.dataset.rm;st.custom=st.custom.filter(y=>y!==x);st.sel=st.sel.filter(i=>i!=='c:'+x);delete NAME['c:'+x];drawPick();changed();return}
   const b=e.target.closest('.chip');if(b)toggle(b);
@@ -267,6 +267,7 @@ function drawMine(){
   if(cu.length)gr.push(['Свои продукты',cu.map(i=>[i,NAME[i]])]);
   $('myout').innerHTML=gr.map(([g,items])=>'<div class="grp"><h3>'+g+'</h3><div class="chips">'+items.map(([id,n])=>'<button type="button" class="chip" data-id="'+esc(id)+'" aria-pressed="true">'+esc(n)+'</button>').join('')+'</div></div>').join('');
 }
+$('statbtn').addEventListener('click',()=>showTab(st.sel.length?'list':'pick'));
 $('myout').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;st.sel=st.sel.filter(i=>i!==b.dataset.id);drawPick();changed();drawMine()});
 /* ---------- базовые рецепты ---------- */
 function drawFilters(){
@@ -566,7 +567,7 @@ async function trLines(arr){
   return L.length===arr.length?L:null;
 }
 /* ---------- версия и обновление ---------- */
-const APP_VERSION='8';
+const APP_VERSION='9';
 function showDbInfo(){
   if(!DB||!DB.length||!DBT){$('dbinfo').textContent='База рецептов ещё не скачана';return}
   const d=new Date(DBT),z=n=>String(n).padStart(2,'0');
